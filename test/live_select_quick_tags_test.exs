@@ -25,6 +25,25 @@ defmodule LiveSelectQuickTagsTest do
     assert_selected_multiple(live, ~w(B D))
   end
 
+  test "selecting an option that shares a label with a selected one adds it instead of deselecting",
+       %{live: live} do
+    stub_options([{"Anna", 1}, {"Anna", 2}])
+
+    type(live, "Ann")
+
+    select_nth_option(live, 1, method: :click)
+
+    type(live, "Ann")
+
+    select_nth_option(live, 2, method: :click)
+
+    assert_selected_multiple(live, [%{value: 1, label: "Anna"}, %{value: 2, label: "Anna"}])
+
+    select_nth_option(live, 1, method: :click)
+
+    assert_selected_multiple(live, [%{value: 2, label: "Anna"}])
+  end
+
   test "already selected options can be deselected in the dropdown using keyboard", %{live: live} do
     stub_options(~w(A B C D))
 

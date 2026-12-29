@@ -477,7 +477,7 @@ defmodule LiveSelect.Component do
   end
 
   defp get_selection_index(option, selection) do
-    Enum.find_index(selection, fn %{label: label} -> label == option.label end)
+    Enum.find_index(selection, fn %{value: value} -> value == option.value end)
   end
 
   defp select(
@@ -739,7 +739,7 @@ defmodule LiveSelect.Component do
   defp encode(value), do: Phoenix.json_library().encode!(value)
 
   defp already_selected?(option, selection) do
-    Enum.any?(selection, fn item -> item.label == option.label end)
+    Enum.any?(selection, fn item -> item.value == option.value end)
   end
 
   defp quick_tags_mode?(socket) do
