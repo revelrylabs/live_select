@@ -142,6 +142,23 @@ defmodule LiveSelectTagsTest do
       assert_selected_multiple_static(live, ["ABC"])
     end
 
+    test "hitting enter does not add text to selection if an option with that label but another value is selected",
+         %{live: live} do
+      stub_options([{"ABC", 1}, {"DEF", 2}])
+
+      type(live, "ABC")
+
+      select_nth_option(live, 1, method: :key)
+
+      assert_selected_multiple(live, [%{label: "ABC", value: 1}])
+
+      type(live, "ABC")
+
+      keydown(live, "Enter")
+
+      assert_selected_multiple_static(live, [%{label: "ABC", value: 1}])
+    end
+
     test "hitting enter adds text to selection even if there is only one available option", %{
       live: live
     } do

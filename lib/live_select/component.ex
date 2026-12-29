@@ -436,7 +436,8 @@ defmodule LiveSelect.Component do
        when current_text != "" do
     {:ok, option} = normalize_option(current_text)
 
-    if already_selected?(option, socket.assigns.selection) do
+    # Typed text has no value of its own, so it can only match a picked option by label
+    if Enum.any?(socket.assigns.selection, &(&1.label == option.label)) do
       socket
     else
       select(socket, option, extra_params)
