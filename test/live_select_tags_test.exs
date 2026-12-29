@@ -25,6 +25,20 @@ defmodule LiveSelectTagsTest do
     assert_selected_multiple(live, ~w(B D))
   end
 
+  test "can select two options that share a label", %{live: live} do
+    stub_options([{"Anna", 1}, {"Anna", 2}])
+
+    type(live, "Ann")
+
+    select_nth_option(live, 1, method: :click)
+
+    type(live, "Ann")
+
+    select_nth_option(live, 2, method: :click)
+
+    assert_selected_multiple(live, [%{value: 1, label: "Anna"}, %{value: 2, label: "Anna"}])
+  end
+
   test "already selected options are not selectable in the dropdown using keyboard", %{live: live} do
     stub_options(~w(A B C D))
 
@@ -126,6 +140,23 @@ defmodule LiveSelectTagsTest do
       keydown(live, "Enter")
 
       assert_selected_multiple_static(live, ["ABC"])
+    end
+
+    test "hitting enter does not add text to selection if an option with that label but another value is selected",
+         %{live: live} do
+      stub_options([{"ABC", 1}, {"DEF", 2}])
+
+      type(live, "ABC")
+
+      select_nth_option(live, 1, method: :key)
+
+      assert_selected_multiple(live, [%{label: "ABC", value: 1}])
+
+      type(live, "ABC")
+
+      keydown(live, "Enter")
+
+      assert_selected_multiple_static(live, [%{label: "ABC", value: 1}])
     end
 
     test "hitting enter adds text to selection even if there is only one available option", %{
@@ -564,6 +595,23 @@ defmodule LiveSelectTagsTest do
       %{label: "B", value: value2},
       %{label: "C", value: value3}
     ])
+  end
+
+  test "an option picked before selection recovery still can't be picked again", %{live: live} do
+    stub_options([{"Manual deposit", :manual_deposit}, {"Usage", :usage}])
+
+    type(live, "Man")
+
+    select_nth_option(live, 1, method: :click)
+
+    render_hook(element(live, selectors()[:container]), "selection_recovery", [
+      %{label: "Manual deposit", value: "manual_deposit"}
+    ])
+
+    type(live, "Man")
+
+    assert :not_selectable ==
+             select_nth_option(live, 1, method: :click, flunk_if_not_selectable: false)
   end
 
   test "disabled options can't be selected", %{live: live} do

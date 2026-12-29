@@ -260,16 +260,12 @@ defmodule LiveSelect.Component do
         %{label: label, value: value}
       end
 
-    json = Phoenix.json_library()
-
     {:noreply,
      assign(socket,
        options: options,
        selection:
          Enum.map(socket.assigns.selection, fn %{value: value} ->
-           Enum.find(options, fn %{value: option_value} ->
-             json.encode!(option_value) == json.encode!(value)
-           end)
+           Enum.find(options, fn %{value: option_value} -> same_value?(option_value, value) end)
          end)
          |> Enum.filter(& &1)
      )}
@@ -436,7 +432,8 @@ defmodule LiveSelect.Component do
        when current_text != "" do
     {:ok, option} = normalize_option(current_text)
 
-    if already_selected?(option, socket.assigns.selection) do
+    # Typed text uses itself as its value, so compare labels to keep it from duplicating a picked option
+    if Enum.any?(socket.assigns.selection, &(&1.label == option.label)) do
       socket
     else
       select(socket, option, extra_params)
@@ -477,7 +474,7 @@ defmodule LiveSelect.Component do
   end
 
   defp get_selection_index(option, selection) do
-    Enum.find_index(selection, fn %{label: label} -> label == option.label end)
+    Enum.find_index(selection, &same_value?(&1.value, option.value))
   end
 
   defp select(
@@ -739,7 +736,13 @@ defmodule LiveSelect.Component do
   defp encode(value), do: Phoenix.json_library().encode!(value)
 
   defp already_selected?(option, selection) do
-    Enum.any?(selection, fn item -> item.label == option.label end)
+    Enum.any?(selection, &same_value?(&1.value, option.value))
+  end
+
+  # Selection recovery restores values from the client as JSON, so an atom comes back as a string
+  defp same_value?(value, other_value) do
+    json = Phoenix.json_library()
+    json.encode!(value) == json.encode!(other_value)
   end
 
   defp quick_tags_mode?(socket) do
