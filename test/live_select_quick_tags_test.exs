@@ -39,9 +39,9 @@ defmodule LiveSelectQuickTagsTest do
 
     assert_selected_multiple(live, [%{value: 1, label: "Anna"}, %{value: 2, label: "Anna"}])
 
-    select_nth_option(live, 1, method: :click)
+    select_nth_option(live, 2, method: :click)
 
-    assert_selected_multiple(live, [%{value: 2, label: "Anna"}])
+    assert_selected_multiple(live, [%{value: 1, label: "Anna"}])
   end
 
   test "already selected options can be deselected in the dropdown using keyboard", %{live: live} do

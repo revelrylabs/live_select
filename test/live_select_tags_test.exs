@@ -597,6 +597,23 @@ defmodule LiveSelectTagsTest do
     ])
   end
 
+  test "an option picked before selection recovery still can't be picked again", %{live: live} do
+    stub_options([{"Manual deposit", :manual_deposit}, {"Usage", :usage}])
+
+    type(live, "Man")
+
+    select_nth_option(live, 1, method: :click)
+
+    render_hook(element(live, selectors()[:container]), "selection_recovery", [
+      %{label: "Manual deposit", value: "manual_deposit"}
+    ])
+
+    type(live, "Man")
+
+    assert :not_selectable ==
+             select_nth_option(live, 1, method: :click, flunk_if_not_selectable: false)
+  end
+
   test "disabled options can't be selected", %{live: live} do
     stub_options([{"A", 1, true}, {"B", 2, false}, {"C", 3, false}])
 
